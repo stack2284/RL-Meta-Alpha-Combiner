@@ -1,0 +1,24 @@
+2026-05-10 19:43:51,591 INFO    MainThread:8784 [wandb_setup.py:_flush():81] Current SDK version is 0.26.1
+2026-05-10 19:43:51,592 INFO    MainThread:8784 [wandb_setup.py:_flush():81] Configure stats pid to 8784
+2026-05-10 19:43:51,592 INFO    MainThread:8784 [wandb_setup.py:_flush():81] Loading settings from environment variables
+2026-05-10 19:43:51,592 INFO    MainThread:8784 [wandb_init.py:setup_run_log_directory():723] Logging user logs to /Users/sahil/Documents/GitHub/RL-Meta-Alpha-Combiner/wandb/run-20260510_194351-sznhp2fe/logs/debug.log
+2026-05-10 19:43:51,592 INFO    MainThread:8784 [wandb_init.py:setup_run_log_directory():724] Logging internal logs to /Users/sahil/Documents/GitHub/RL-Meta-Alpha-Combiner/wandb/run-20260510_194351-sznhp2fe/logs/debug-internal.log
+2026-05-10 19:43:51,592 INFO    MainThread:8784 [wandb_init.py:init():850] calling init triggers
+2026-05-10 19:43:51,592 INFO    MainThread:8784 [wandb_init.py:init():855] wandb.init called with sweep_config: {}
+config: {'universe': {'name': 'NASDAQ-100', 'max_nodes': 100, 'history_years': 3, 'gics_sectors': True}, 'data': {'lookback_window': 20, 'features': ['ret_1d', 'ret_5d', 'ret_20d', 'vol_10d', 'vol_20d', 'log_volume', 'log_dollar_volume']}, 'graph': {'fundamental_edges': True, 'supply_chain_edges': True, 'corralation_edges': True, 'rolling_corr_window': 30, 'regieme_thresholds': {'calm': 80, 'volatile': 0.6}}, 'model': {'temporal_encoder': {'type': 'gru', 'hidden_layer': 64, 'num_layer': 2, 'dropout': 0.2, 'spacial_encoder': True}}, 'training': {'epochs': 50, 'learning_rate': 0.001, 'weight_decay': 0.0001, 'max_grad_norm': 1.0, 'early_stopping_patience': 15, 'loss_weights': {'rank_loss': 0.5, 'ic_loss': 0.5, 'turnover_penalty': 0.01}}, 'portfolio': {'gross_exposure': 2.0, 'net_exposure_target': 0.0, 'sector_neutrality_limit': 0.02, 'transaction_cost_bps': 5, 'short_borrow_cost_annual': 0.01}, '_wandb': {}}
+2026-05-10 19:43:51,592 INFO    MainThread:8784 [wandb_init.py:init():898] starting backend
+2026-05-10 19:43:51,840 INFO    MainThread:8784 [wandb_init.py:init():913] sending inform_init request
+2026-05-10 19:43:52,407 INFO    MainThread:8784 [wandb_init.py:init():918] backend started and connected
+2026-05-10 19:43:52,409 INFO    MainThread:8784 [wandb_init.py:init():988] updated telemetry
+2026-05-10 19:43:52,410 INFO    MainThread:8784 [wandb_init.py:init():1011] communicating run to backend with 90.0 second timeout
+2026-05-10 19:43:52,970 INFO    MainThread:8784 [wandb_init.py:init():1056] starting run threads in backend
+2026-05-10 19:43:53,017 INFO    MainThread:8784 [wandb_run.py:_console_start():2554] atexit reg
+2026-05-10 19:43:53,017 INFO    MainThread:8784 [wandb_run.py:_redirect():2403] redirect: wrap_raw
+2026-05-10 19:43:53,017 INFO    MainThread:8784 [wandb_run.py:_redirect():2472] Wrapping output streams.
+2026-05-10 19:43:53,017 INFO    MainThread:8784 [wandb_run.py:_redirect():2495] Redirects installed.
+2026-05-10 19:43:53,019 INFO    MainThread:8784 [wandb_init.py:init():1094] run started, returning control to user process
+2026-05-10 19:46:18,930 INFO    MainThread:8784 [wandb_run.py:_finish():2321] finishing run randomsteverrr-i/stgnn-stat-arb/sznhp2fe
+2026-05-10 19:46:18,931 INFO    MainThread:8784 [wandb_run.py:_atexit_cleanup():2520] got exitcode: 0
+2026-05-10 19:46:18,931 INFO    MainThread:8784 [wandb_run.py:_restore():2502] restore
+2026-05-10 19:46:18,931 INFO    MainThread:8784 [wandb_run.py:_restore():2508] restore done
+2026-05-10 19:46:20,813 INFO    MainThread:8784 [wandb_run.py:_footer_sync_info():3889] logging synced files

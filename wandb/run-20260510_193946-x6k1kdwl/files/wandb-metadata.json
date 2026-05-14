@@ -1,0 +1,11 @@
+{
+  "os":  "macOS-26.2-arm64-arm-64bit",
+  "python":  "CPython 3.10.20",
+  "startedAt":  "2026-05-10T14:09:46.413929Z",
+  "program":  "-m scripts.train",
+  "email":  "randomsteverrr@gmail.com",
+  "root":  "/Users/sahil/Documents/GitHub/RL-Meta-Alpha-Combiner",
+  "host":  "Unknown_86:44:6a:61:28:4a",
+  "executable":  "/Users/sahil/miniforge3/envs/gnn/bin/python",
+  "writerId":  "35g8fd1i918fct97d7ifidn0g0e56g74"
+}

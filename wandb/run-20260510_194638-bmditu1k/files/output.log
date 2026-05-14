@@ -1,0 +1,165 @@
+2026-05-10 19:46:40,327 - INFO - Loading full dataset into memory...
+2026-05-10 19:46:40,402 - INFO - INITILIZED DATASET WITH 702 WITH LOOKBACK AS 20
+2026-05-10 19:46:40,404 - INFO - Generated 3 walk-forward splits.
+2026-05-10 19:46:40,404 - INFO -
+==================================================
+Starting Fold 1/3
+==================================================
+2026-05-10 19:46:40,404 - INFO - Train: 2022-03-16 to 2023-03-15 | Val: 2023-03-22 to 2023-06-16
+2026-05-10 19:46:40,438 - INFO - Starting training on device: mps
+2026-05-10 19:46:48,757 - INFO - Epoch 01 | Train Loss: -0.0044 | Val Loss: 0.0162 | Val IC: -0.0151 | Val RankIC: -0.0171                 
+2026-05-10 19:46:48,765 - INFO - --> Saved new best model (Val RankIC: -0.0171)
+2026-05-10 19:46:52,171 - INFO - Epoch 02 | Train Loss: -0.0081 | Val Loss: 0.0099 | Val IC: -0.0098 | Val RankIC: -0.0084                 
+2026-05-10 19:46:52,178 - INFO - --> Saved new best model (Val RankIC: -0.0084)
+2026-05-10 19:46:55,308 - INFO - Epoch 03 | Train Loss: -0.0162 | Val Loss: 0.0095 | Val IC: -0.0101 | Val RankIC: -0.0122                 
+2026-05-10 19:46:58,428 - INFO - Epoch 04 | Train Loss: -0.0169 | Val Loss: 0.0080 | Val IC: -0.0056 | Val RankIC: -0.0091                 
+2026-05-10 19:47:01,562 - INFO - Epoch 05 | Train Loss: -0.0196 | Val Loss: 0.0056 | Val IC: -0.0012 | Val RankIC: -0.0018                 
+2026-05-10 19:47:01,569 - INFO - --> Saved new best model (Val RankIC: -0.0018)
+2026-05-10 19:47:04,673 - INFO - Epoch 06 | Train Loss: -0.0269 | Val Loss: 0.0046 | Val IC: -0.0021 | Val RankIC: -0.0040                 
+2026-05-10 19:47:07,783 - INFO - Epoch 07 | Train Loss: -0.0279 | Val Loss: 0.0042 | Val IC: 0.0003 | Val RankIC: -0.0054                  
+2026-05-10 19:47:10,897 - INFO - Epoch 08 | Train Loss: -0.0284 | Val Loss: 0.0010 | Val IC: 0.0056 | Val RankIC: 0.0048                   
+2026-05-10 19:47:10,904 - INFO - --> Saved new best model (Val RankIC: 0.0048)
+2026-05-10 19:47:14,007 - INFO - Epoch 09 | Train Loss: -0.0356 | Val Loss: 0.0039 | Val IC: -0.0009 | Val RankIC: -0.0030                 
+2026-05-10 19:47:17,083 - INFO - Epoch 10 | Train Loss: -0.0373 | Val Loss: 0.0043 | Val IC: -0.0030 | Val RankIC: -0.0005                 
+2026-05-10 19:47:20,153 - INFO - Epoch 11 | Train Loss: -0.0355 | Val Loss: 0.0047 | Val IC: -0.0023 | Val RankIC: -0.0009                 
+2026-05-10 19:47:23,276 - INFO - Epoch 12 | Train Loss: -0.0393 | Val Loss: 0.0024 | Val IC: 0.0020 | Val RankIC: 0.0063                   
+2026-05-10 19:47:23,282 - INFO - --> Saved new best model (Val RankIC: 0.0063)
+2026-05-10 19:47:26,360 - INFO - Epoch 13 | Train Loss: -0.0451 | Val Loss: 0.0001 | Val IC: 0.0050 | Val RankIC: 0.0047                   
+2026-05-10 19:47:29,411 - INFO - Epoch 14 | Train Loss: -0.0428 | Val Loss: 0.0011 | Val IC: 0.0042 | Val RankIC: 0.0056                   
+2026-05-10 19:47:32,523 - INFO - Epoch 15 | Train Loss: -0.0441 | Val Loss: 0.0008 | Val IC: 0.0052 | Val RankIC: 0.0143                   
+2026-05-10 19:47:32,529 - INFO - --> Saved new best model (Val RankIC: 0.0143)
+2026-05-10 19:47:35,619 - INFO - Epoch 16 | Train Loss: -0.0457 | Val Loss: 0.0041 | Val IC: -0.0028 | Val RankIC: 0.0016                  
+2026-05-10 19:47:38,748 - INFO - Epoch 17 | Train Loss: -0.0483 | Val Loss: 0.0026 | Val IC: 0.0009 | Val RankIC: 0.0041                   
+2026-05-10 19:47:41,875 - INFO - Epoch 18 | Train Loss: -0.0495 | Val Loss: 0.0038 | Val IC: -0.0011 | Val RankIC: 0.0045                  
+2026-05-10 19:47:44,972 - INFO - Epoch 19 | Train Loss: -0.0539 | Val Loss: -0.0040 | Val IC: 0.0132 | Val RankIC: 0.0160                  
+2026-05-10 19:47:44,979 - INFO - --> Saved new best model (Val RankIC: 0.0160)
+2026-05-10 19:47:48,072 - INFO - Epoch 20 | Train Loss: -0.0550 | Val Loss: -0.0001 | Val IC: 0.0062 | Val RankIC: 0.0061                  
+2026-05-10 19:47:51,147 - INFO - Epoch 21 | Train Loss: -0.0600 | Val Loss: 0.0020 | Val IC: 0.0020 | Val RankIC: 0.0011                   
+2026-05-10 19:47:54,247 - INFO - Epoch 22 | Train Loss: -0.0569 | Val Loss: 0.0019 | Val IC: 0.0018 | Val RankIC: 0.0069                   
+2026-05-10 19:47:57,363 - INFO - Epoch 23 | Train Loss: -0.0600 | Val Loss: -0.0011 | Val IC: 0.0080 | Val RankIC: 0.0122                  
+2026-05-10 19:48:00,441 - INFO - Epoch 24 | Train Loss: -0.0633 | Val Loss: -0.0015 | Val IC: 0.0080 | Val RankIC: 0.0094                  
+2026-05-10 19:48:03,540 - INFO - Epoch 25 | Train Loss: -0.0633 | Val Loss: -0.0002 | Val IC: 0.0061 | Val RankIC: 0.0096                  
+2026-05-10 19:48:06,665 - INFO - Epoch 26 | Train Loss: -0.0642 | Val Loss: -0.0051 | Val IC: 0.0154 | Val RankIC: 0.0151                  
+2026-05-10 19:48:09,815 - INFO - Epoch 27 | Train Loss: -0.0686 | Val Loss: -0.0043 | Val IC: 0.0138 | Val RankIC: 0.0165                  
+2026-05-10 19:48:09,823 - INFO - --> Saved new best model (Val RankIC: 0.0165)
+2026-05-10 19:48:12,921 - INFO - Epoch 28 | Train Loss: -0.0669 | Val Loss: -0.0007 | Val IC: 0.0066 | Val RankIC: 0.0057                  
+2026-05-10 19:48:16,043 - INFO - Epoch 29 | Train Loss: -0.0699 | Val Loss: -0.0037 | Val IC: 0.0122 | Val RankIC: 0.0104                  
+2026-05-10 19:48:19,132 - INFO - Epoch 30 | Train Loss: -0.0750 | Val Loss: -0.0006 | Val IC: 0.0064 | Val RankIC: 0.0061                  
+2026-05-10 19:48:22,221 - INFO - Epoch 31 | Train Loss: -0.0726 | Val Loss: -0.0005 | Val IC: 0.0057 | Val RankIC: 0.0060                  
+2026-05-10 19:48:25,284 - INFO - Epoch 32 | Train Loss: -0.0739 | Val Loss: 0.0005 | Val IC: 0.0045 | Val RankIC: 0.0030                   
+2026-05-10 19:48:28,428 - INFO - Epoch 33 | Train Loss: -0.0757 | Val Loss: -0.0008 | Val IC: 0.0068 | Val RankIC: 0.0086                  
+2026-05-10 19:48:31,517 - INFO - Epoch 34 | Train Loss: -0.0784 | Val Loss: -0.0029 | Val IC: 0.0108 | Val RankIC: 0.0167                  
+2026-05-10 19:48:31,523 - INFO - --> Saved new best model (Val RankIC: 0.0167)
+2026-05-10 19:48:34,652 - INFO - Epoch 35 | Train Loss: -0.0768 | Val Loss: -0.0011 | Val IC: 0.0081 | Val RankIC: 0.0085                  
+2026-05-10 19:48:37,674 - INFO - Epoch 36 | Train Loss: -0.0755 | Val Loss: -0.0012 | Val IC: 0.0078 | Val RankIC: 0.0092                  
+2026-05-10 19:48:40,745 - INFO - Epoch 37 | Train Loss: -0.0809 | Val Loss: -0.0040 | Val IC: 0.0137 | Val RankIC: 0.0140                  
+2026-05-10 19:48:43,842 - INFO - Epoch 38 | Train Loss: -0.0815 | Val Loss: -0.0023 | Val IC: 0.0099 | Val RankIC: 0.0180                  
+2026-05-10 19:48:43,849 - INFO - --> Saved new best model (Val RankIC: 0.0180)
+2026-05-10 19:48:46,944 - INFO - Epoch 39 | Train Loss: -0.0789 | Val Loss: -0.0043 | Val IC: 0.0139 | Val RankIC: 0.0213                  
+2026-05-10 19:48:46,951 - INFO - --> Saved new best model (Val RankIC: 0.0213)
+2026-05-10 19:48:50,067 - INFO - Epoch 40 | Train Loss: -0.0839 | Val Loss: -0.0020 | Val IC: 0.0092 | Val RankIC: 0.0119                  
+2026-05-10 19:48:53,171 - INFO - Epoch 41 | Train Loss: -0.0839 | Val Loss: -0.0044 | Val IC: 0.0144 | Val RankIC: 0.0169                  
+2026-05-10 19:48:56,293 - INFO - Epoch 42 | Train Loss: -0.0858 | Val Loss: -0.0056 | Val IC: 0.0162 | Val RankIC: 0.0215                  
+2026-05-10 19:48:56,304 - INFO - --> Saved new best model (Val RankIC: 0.0215)
+2026-05-10 19:48:59,414 - INFO - Epoch 43 | Train Loss: -0.0891 | Val Loss: -0.0013 | Val IC: 0.0085 | Val RankIC: 0.0112                  
+2026-05-10 19:49:02,493 - INFO - Epoch 44 | Train Loss: -0.0861 | Val Loss: -0.0034 | Val IC: 0.0117 | Val RankIC: 0.0144                  
+2026-05-10 19:49:05,592 - INFO - Epoch 45 | Train Loss: -0.0896 | Val Loss: -0.0012 | Val IC: 0.0080 | Val RankIC: 0.0119                  
+2026-05-10 19:49:08,691 - INFO - Epoch 46 | Train Loss: -0.0923 | Val Loss: -0.0032 | Val IC: 0.0120 | Val RankIC: 0.0160                  
+2026-05-10 19:49:11,840 - INFO - Epoch 47 | Train Loss: -0.0871 | Val Loss: -0.0041 | Val IC: 0.0138 | Val RankIC: 0.0143                  
+2026-05-10 19:49:14,937 - INFO - Epoch 48 | Train Loss: -0.0911 | Val Loss: -0.0026 | Val IC: 0.0110 | Val RankIC: 0.0121                  
+2026-05-10 19:49:18,038 - INFO - Epoch 49 | Train Loss: -0.0949 | Val Loss: -0.0035 | Val IC: 0.0130 | Val RankIC: 0.0192                  
+2026-05-10 19:49:21,155 - INFO - Epoch 50 | Train Loss: -0.0892 | Val Loss: -0.0023 | Val IC: 0.0103 | Val RankIC: 0.0163                  
+2026-05-10 19:49:21,156 - INFO -
+==================================================
+Starting Fold 2/3
+==================================================
+2026-05-10 19:49:21,156 - INFO - Train: 2022-03-16 to 2023-06-09 | Val: 2023-06-16 to 2023-09-13
+2026-05-10 19:49:21,164 - INFO - Starting training on device: mps
+2026-05-10 19:49:25,153 - INFO - Epoch 01 | Train Loss: 0.0025 | Val Loss: 0.0063 | Val IC: 0.0000 | Val RankIC: 0.0018                    
+2026-05-10 19:49:25,160 - INFO - --> Saved new best model (Val RankIC: 0.0018)
+2026-05-10 19:49:29,051 - INFO - Epoch 02 | Train Loss: -0.0081 | Val Loss: 0.0096 | Val IC: -0.0095 | Val RankIC: -0.0022                 
+2026-05-10 19:49:32,969 - INFO - Epoch 03 | Train Loss: -0.0147 | Val Loss: 0.0073 | Val IC: -0.0061 | Val RankIC: -0.0055                 
+2026-05-10 19:49:36,838 - INFO - Epoch 04 | Train Loss: -0.0183 | Val Loss: 0.0039 | Val IC: -0.0001 | Val RankIC: 0.0010                  
+2026-05-10 19:49:40,748 - INFO - Epoch 05 | Train Loss: -0.0216 | Val Loss: 0.0047 | Val IC: 0.0005 | Val RankIC: 0.0040                   
+2026-05-10 19:49:40,755 - INFO - --> Saved new best model (Val RankIC: 0.0040)
+2026-05-10 19:49:44,606 - INFO - Epoch 06 | Train Loss: -0.0152 | Val Loss: 0.0021 | Val IC: 0.0050 | Val RankIC: 0.0057                   
+2026-05-10 19:49:44,613 - INFO - --> Saved new best model (Val RankIC: 0.0057)
+2026-05-10 19:49:48,463 - INFO - Epoch 07 | Train Loss: -0.0225 | Val Loss: 0.0045 | Val IC: -0.0009 | Val RankIC: 0.0023                  
+2026-05-10 19:49:52,353 - INFO - Epoch 08 | Train Loss: -0.0243 | Val Loss: 0.0027 | Val IC: 0.0039 | Val RankIC: 0.0066                   
+2026-05-10 19:49:52,360 - INFO - --> Saved new best model (Val RankIC: 0.0066)
+2026-05-10 19:49:56,201 - INFO - Epoch 09 | Train Loss: -0.0317 | Val Loss: 0.0004 | Val IC: 0.0068 | Val RankIC: 0.0122                   
+2026-05-10 19:49:56,208 - INFO - --> Saved new best model (Val RankIC: 0.0122)
+2026-05-10 19:50:00,081 - INFO - Epoch 10 | Train Loss: -0.0331 | Val Loss: 0.0014 | Val IC: 0.0038 | Val RankIC: 0.0033                   
+2026-05-10 19:50:03,921 - INFO - Epoch 11 | Train Loss: -0.0341 | Val Loss: -0.0030 | Val IC: 0.0129 | Val RankIC: 0.0122                  
+2026-05-10 19:50:03,929 - INFO - --> Saved new best model (Val RankIC: 0.0122)
+2026-05-10 19:50:07,774 - INFO - Epoch 12 | Train Loss: -0.0374 | Val Loss: -0.0053 | Val IC: 0.0171 | Val RankIC: 0.0175                  
+2026-05-10 19:50:07,781 - INFO - --> Saved new best model (Val RankIC: 0.0175)
+2026-05-10 19:50:11,664 - INFO - Epoch 13 | Train Loss: -0.0366 | Val Loss: 0.0031 | Val IC: 0.0010 | Val RankIC: 0.0018                   
+2026-05-10 19:50:15,543 - INFO - Epoch 14 | Train Loss: -0.0419 | Val Loss: 0.0014 | Val IC: 0.0045 | Val RankIC: 0.0103                   
+2026-05-10 19:50:19,421 - INFO - Epoch 15 | Train Loss: -0.0457 | Val Loss: -0.0030 | Val IC: 0.0121 | Val RankIC: 0.0118                  
+2026-05-10 19:50:23,309 - INFO - Epoch 16 | Train Loss: -0.0441 | Val Loss: -0.0011 | Val IC: 0.0081 | Val RankIC: 0.0128                  
+2026-05-10 19:50:27,182 - INFO - Epoch 17 | Train Loss: -0.0436 | Val Loss: 0.0004 | Val IC: 0.0055 | Val RankIC: 0.0135                   
+2026-05-10 19:50:31,054 - INFO - Epoch 18 | Train Loss: -0.0479 | Val Loss: -0.0008 | Val IC: 0.0080 | Val RankIC: 0.0144                  
+2026-05-10 19:50:34,990 - INFO - Epoch 19 | Train Loss: -0.0487 | Val Loss: -0.0017 | Val IC: 0.0099 | Val RankIC: 0.0140                  
+2026-05-10 19:50:38,883 - INFO - Epoch 20 | Train Loss: -0.0509 | Val Loss: -0.0007 | Val IC: 0.0084 | Val RankIC: 0.0083                  
+2026-05-10 19:50:42,784 - INFO - Epoch 21 | Train Loss: -0.0509 | Val Loss: -0.0022 | Val IC: 0.0106 | Val RankIC: 0.0144                  
+2026-05-10 19:50:46,662 - INFO - Epoch 22 | Train Loss: -0.0531 | Val Loss: -0.0061 | Val IC: 0.0181 | Val RankIC: 0.0209                  
+2026-05-10 19:50:46,668 - INFO - --> Saved new best model (Val RankIC: 0.0209)
+2026-05-10 19:50:50,555 - INFO - Epoch 23 | Train Loss: -0.0516 | Val Loss: -0.0013 | Val IC: 0.0092 | Val RankIC: 0.0089                  
+2026-05-10 19:50:54,451 - INFO - Epoch 24 | Train Loss: -0.0557 | Val Loss: -0.0018 | Val IC: 0.0098 | Val RankIC: 0.0148                  
+2026-05-10 19:50:58,331 - INFO - Epoch 25 | Train Loss: -0.0573 | Val Loss: -0.0040 | Val IC: 0.0136 | Val RankIC: 0.0191                  
+2026-05-10 19:51:02,235 - INFO - Epoch 26 | Train Loss: -0.0617 | Val Loss: -0.0052 | Val IC: 0.0164 | Val RankIC: 0.0211                  
+2026-05-10 19:51:02,241 - INFO - --> Saved new best model (Val RankIC: 0.0211)
+2026-05-10 19:51:06,132 - INFO - Epoch 27 | Train Loss: -0.0583 | Val Loss: -0.0006 | Val IC: 0.0076 | Val RankIC: 0.0099                  
+2026-05-10 19:51:09,993 - INFO - Epoch 28 | Train Loss: -0.0619 | Val Loss: -0.0008 | Val IC: 0.0080 | Val RankIC: 0.0097                  
+2026-05-10 19:51:13,818 - INFO - Epoch 29 | Train Loss: -0.0647 | Val Loss: -0.0023 | Val IC: 0.0107 | Val RankIC: 0.0111                  
+2026-05-10 19:51:17,742 - INFO - Epoch 30 | Train Loss: -0.0624 | Val Loss: -0.0015 | Val IC: 0.0091 | Val RankIC: 0.0136                  
+2026-05-10 19:51:21,638 - INFO - Epoch 31 | Train Loss: -0.0690 | Val Loss: 0.0017 | Val IC: 0.0028 | Val RankIC: 0.0077                   
+2026-05-10 19:51:25,530 - INFO - Epoch 32 | Train Loss: -0.0640 | Val Loss: -0.0007 | Val IC: 0.0073 | Val RankIC: 0.0086                  
+2026-05-10 19:51:29,419 - INFO - Epoch 33 | Train Loss: -0.0688 | Val Loss: -0.0026 | Val IC: 0.0117 | Val RankIC: 0.0120                  
+2026-05-10 19:51:33,316 - INFO - Epoch 34 | Train Loss: -0.0665 | Val Loss: 0.0015 | Val IC: 0.0037 | Val RankIC: 0.0035                   
+2026-05-10 19:51:37,238 - INFO - Epoch 35 | Train Loss: -0.0672 | Val Loss: -0.0016 | Val IC: 0.0089 | Val RankIC: 0.0150                  
+2026-05-10 19:51:41,126 - INFO - Epoch 36 | Train Loss: -0.0681 | Val Loss: 0.0009 | Val IC: 0.0050 | Val RankIC: 0.0053                   
+2026-05-10 19:51:45,017 - INFO - Epoch 37 | Train Loss: -0.0710 | Val Loss: 0.0000 | Val IC: 0.0064 | Val RankIC: 0.0096                   
+2026-05-10 19:51:48,877 - INFO - Epoch 38 | Train Loss: -0.0730 | Val Loss: -0.0028 | Val IC: 0.0119 | Val RankIC: 0.0125                  
+2026-05-10 19:51:52,775 - INFO - Epoch 39 | Train Loss: -0.0731 | Val Loss: 0.0010 | Val IC: 0.0045 | Val RankIC: 0.0068                   
+2026-05-10 19:51:56,675 - INFO - Epoch 40 | Train Loss: -0.0718 | Val Loss: -0.0004 | Val IC: 0.0076 | Val RankIC: 0.0099                  
+2026-05-10 19:52:00,544 - INFO - Epoch 41 | Train Loss: -0.0764 | Val Loss: -0.0003 | Val IC: 0.0072 | Val RankIC: 0.0051                  
+2026-05-10 19:52:00,544 - INFO - Early stopping triggered at epoch 41
+2026-05-10 19:52:00,544 - INFO -
+==================================================
+Starting Fold 3/3
+==================================================
+2026-05-10 19:52:00,545 - INFO - Train: 2022-03-16 to 2023-09-06 | Val: 2023-09-13 to 2023-12-07
+2026-05-10 19:52:00,553 - INFO - Starting training on device: mps
+2026-05-10 19:52:05,182 - INFO - Epoch 01 | Train Loss: 0.0017 | Val Loss: -0.0067 | Val IC: 0.0266 | Val RankIC: 0.0250                   
+2026-05-10 19:52:05,190 - INFO - --> Saved new best model (Val RankIC: 0.0250)
+2026-05-10 19:52:09,768 - INFO - Epoch 02 | Train Loss: -0.0068 | Val Loss: -0.0021 | Val IC: 0.0124 | Val RankIC: 0.0175                  
+2026-05-10 19:52:14,407 - INFO - Epoch 03 | Train Loss: -0.0106 | Val Loss: -0.0029 | Val IC: 0.0149 | Val RankIC: 0.0053                  
+2026-05-10 19:52:19,010 - INFO - Epoch 04 | Train Loss: -0.0113 | Val Loss: -0.0053 | Val IC: 0.0166 | Val RankIC: 0.0224                  
+2026-05-10 19:52:23,617 - INFO - Epoch 05 | Train Loss: -0.0162 | Val Loss: -0.0093 | Val IC: 0.0265 | Val RankIC: 0.0205                  
+2026-05-10 19:52:28,268 - INFO - Epoch 06 | Train Loss: -0.0189 | Val Loss: -0.0021 | Val IC: 0.0102 | Val RankIC: 0.0064                  
+2026-05-10 19:52:32,927 - INFO - Epoch 07 | Train Loss: -0.0229 | Val Loss: -0.0150 | Val IC: 0.0371 | Val RankIC: 0.0362                  
+2026-05-10 19:52:32,933 - INFO - --> Saved new best model (Val RankIC: 0.0362)
+2026-05-10 19:52:37,561 - INFO - Epoch 08 | Train Loss: -0.0257 | Val Loss: -0.0030 | Val IC: 0.0130 | Val RankIC: 0.0112                  
+2026-05-10 19:52:42,176 - INFO - Epoch 09 | Train Loss: -0.0247 | Val Loss: -0.0110 | Val IC: 0.0289 | Val RankIC: 0.0281                  
+2026-05-10 19:52:46,804 - INFO - Epoch 10 | Train Loss: -0.0300 | Val Loss: -0.0072 | Val IC: 0.0211 | Val RankIC: 0.0181                  
+2026-05-10 19:52:51,414 - INFO - Epoch 11 | Train Loss: -0.0324 | Val Loss: -0.0098 | Val IC: 0.0254 | Val RankIC: 0.0301                  
+2026-05-10 19:52:56,071 - INFO - Epoch 12 | Train Loss: -0.0302 | Val Loss: -0.0178 | Val IC: 0.0432 | Val RankIC: 0.0411                  
+2026-05-10 19:52:56,077 - INFO - --> Saved new best model (Val RankIC: 0.0411)
+2026-05-10 19:53:00,682 - INFO - Epoch 13 | Train Loss: -0.0362 | Val Loss: -0.0108 | Val IC: 0.0286 | Val RankIC: 0.0356                  
+2026-05-10 19:53:05,286 - INFO - Epoch 14 | Train Loss: -0.0376 | Val Loss: -0.0105 | Val IC: 0.0273 | Val RankIC: 0.0361                  
+2026-05-10 19:53:10,037 - INFO - Epoch 15 | Train Loss: -0.0396 | Val Loss: -0.0045 | Val IC: 0.0144 | Val RankIC: 0.0168                  
+2026-05-10 19:53:14,755 - INFO - Epoch 16 | Train Loss: -0.0414 | Val Loss: -0.0079 | Val IC: 0.0212 | Val RankIC: 0.0296                  
+2026-05-10 19:53:19,461 - INFO - Epoch 17 | Train Loss: -0.0433 | Val Loss: -0.0120 | Val IC: 0.0296 | Val RankIC: 0.0340                  
+2026-05-10 19:53:24,102 - INFO - Epoch 18 | Train Loss: -0.0447 | Val Loss: -0.0055 | Val IC: 0.0172 | Val RankIC: 0.0165                  
+2026-05-10 19:53:28,763 - INFO - Epoch 19 | Train Loss: -0.0445 | Val Loss: -0.0086 | Val IC: 0.0227 | Val RankIC: 0.0223                  
+2026-05-10 19:53:33,360 - INFO - Epoch 20 | Train Loss: -0.0467 | Val Loss: -0.0139 | Val IC: 0.0346 | Val RankIC: 0.0278                  
+2026-05-10 19:53:37,971 - INFO - Epoch 21 | Train Loss: -0.0481 | Val Loss: -0.0098 | Val IC: 0.0255 | Val RankIC: 0.0296                  
+2026-05-10 19:53:42,570 - INFO - Epoch 22 | Train Loss: -0.0497 | Val Loss: -0.0054 | Val IC: 0.0169 | Val RankIC: 0.0239                  
+2026-05-10 19:53:47,180 - INFO - Epoch 23 | Train Loss: -0.0519 | Val Loss: -0.0136 | Val IC: 0.0329 | Val RankIC: 0.0354                  
+2026-05-10 19:53:51,797 - INFO - Epoch 24 | Train Loss: -0.0523 | Val Loss: -0.0056 | Val IC: 0.0170 | Val RankIC: 0.0252                  
+2026-05-10 19:53:56,393 - INFO - Epoch 25 | Train Loss: -0.0525 | Val Loss: -0.0045 | Val IC: 0.0151 | Val RankIC: 0.0199                  
+2026-05-10 19:54:01,025 - INFO - Epoch 26 | Train Loss: -0.0538 | Val Loss: -0.0050 | Val IC: 0.0163 | Val RankIC: 0.0234                  
+2026-05-10 19:54:05,603 - INFO - Epoch 27 | Train Loss: -0.0544 | Val Loss: -0.0008 | Val IC: 0.0073 | Val RankIC: 0.0167                  
+2026-05-10 19:54:05,603 - INFO - Early stopping triggered at epoch 27

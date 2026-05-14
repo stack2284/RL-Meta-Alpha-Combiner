@@ -1,0 +1,41 @@
+2026-05-10 19:39:48,159 - INFO - Loading full dataset into memory...
+Traceback (most recent call last):
+  File "/Users/sahil/miniforge3/envs/gnn/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/Users/sahil/miniforge3/envs/gnn/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/Users/sahil/Documents/GitHub/RL-Meta-Alpha-Combiner/scripts/train.py", line 120, in <module>
+    main()
+  File "/Users/sahil/Documents/GitHub/RL-Meta-Alpha-Combiner/scripts/train.py", line 54, in main
+    full_dataset = STGNNDataset(
+  File "/Users/sahil/Documents/GitHub/RL-Meta-Alpha-Combiner/src/data/dataset.py", line 23, in __init__
+    df = pd.read_parquet(feature_path)
+  File "/Users/sahil/miniforge3/envs/gnn/lib/python3.10/site-packages/pandas/io/parquet.py", line 669, in read_parquet
+    return impl.read(
+  File "/Users/sahil/miniforge3/envs/gnn/lib/python3.10/site-packages/pandas/io/parquet.py", line 258, in read
+    path_or_handle, handles, filesystem = _get_path_or_handle(
+  File "/Users/sahil/miniforge3/envs/gnn/lib/python3.10/site-packages/pandas/io/parquet.py", line 141, in _get_path_or_handle
+    handles = get_handle(
+  File "/Users/sahil/miniforge3/envs/gnn/lib/python3.10/site-packages/pandas/io/common.py", line 882, in get_handle
+    handle = open(handle, ioargs.mode)
+FileNotFoundError: [Errno 2] No such file or directory: 'data/processes/fetures.parquet'
+Traceback (most recent call last):
+  File "/Users/sahil/miniforge3/envs/gnn/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/Users/sahil/miniforge3/envs/gnn/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/Users/sahil/Documents/GitHub/RL-Meta-Alpha-Combiner/scripts/train.py", line 120, in <module>
+    main()
+  File "/Users/sahil/Documents/GitHub/RL-Meta-Alpha-Combiner/scripts/train.py", line 54, in main
+    full_dataset = STGNNDataset(
+  File "/Users/sahil/Documents/GitHub/RL-Meta-Alpha-Combiner/src/data/dataset.py", line 23, in __init__
+    df = pd.read_parquet(feature_path)
+  File "/Users/sahil/miniforge3/envs/gnn/lib/python3.10/site-packages/pandas/io/parquet.py", line 669, in read_parquet
+    return impl.read(
+  File "/Users/sahil/miniforge3/envs/gnn/lib/python3.10/site-packages/pandas/io/parquet.py", line 258, in read
+    path_or_handle, handles, filesystem = _get_path_or_handle(
+  File "/Users/sahil/miniforge3/envs/gnn/lib/python3.10/site-packages/pandas/io/parquet.py", line 141, in _get_path_or_handle
+    handles = get_handle(
+  File "/Users/sahil/miniforge3/envs/gnn/lib/python3.10/site-packages/pandas/io/common.py", line 882, in get_handle
+    handle = open(handle, ioargs.mode)
+FileNotFoundError: [Errno 2] No such file or directory: 'data/processes/fetures.parquet'

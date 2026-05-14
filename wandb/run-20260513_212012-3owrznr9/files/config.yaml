@@ -1,0 +1,119 @@
+_wandb:
+    value:
+        cli_version: 0.26.1
+        e:
+            a499nuxnxsvw7pu0k604nhrchb38vtqx:
+                apple:
+                    ecpuCores: 4
+                    gpuCores: 20
+                    macModel: Mac16,7
+                    memoryGb: 48
+                    name: Apple M4 Pro
+                    pcpuCores: 10
+                    ramTotalBytes: "51539607552"
+                cpu_count: 14
+                cpu_count_logical: 14
+                disk:
+                    /:
+                        total: "494384795648"
+                        used: "438115106816"
+                email: randomsteverrr@gmail.com
+                executable: /Users/sahil/miniforge3/envs/gnn/bin/python
+                host: MacBook-Pro.local
+                memory:
+                    total: "51539607552"
+                os: macOS-26.2-arm64-arm-64bit
+                program: -m scripts.train
+                python: CPython 3.10.20
+                root: /Users/sahil/Documents/GitHub/RL-Meta-Alpha-Combiner
+                startedAt: "2026-05-13T15:50:12.715098Z"
+                writerId: a499nuxnxsvw7pu0k604nhrchb38vtqx
+        m: []
+        python_version: 3.10.20
+        t:
+            "1":
+                - 1
+                - 77
+            "2":
+                - 1
+                - 77
+            "3":
+                - 2
+                - 13
+                - 16
+            "4": 3.10.20
+            "5": 0.26.1
+            "12": 0.26.1
+            "13": darwin-arm64
+benchmarks:
+    value:
+        - SPY
+        - QQQ
+data:
+    value:
+        features:
+            - ret_1d
+            - ret_5d
+            - ret_20d
+            - vol_10d
+            - vol_20d
+            - log_volume
+            - log_dollar_volume
+        lookback_window: 20
+graph:
+    value:
+        correlation_edges: true
+        fundamental_edges: true
+        regime_thresholds:
+            calm: 0.8
+            volatile: 0.6
+        rolling_corr_window: 30
+        supply_chain_edges: true
+model:
+    value:
+        prediction_head:
+            dropout: 0.2
+            hidden_dim: 32
+        skip_connection: true
+        spatial_encoder:
+            dropout: 0.3
+            heads_layer1: 4
+            heads_layer2: 1
+            hidden_dim: 64
+            num_relations: 3
+        temporal_encoder:
+            dropout: 0.2
+            hidden_dim: 64
+            num_layers: 2
+            type: gru
+portfolio:
+    value:
+        gross_exposure: 2
+        net_exposure_target: 0
+        num_quantiles: 5
+        rebalance_frequency: daily
+        sector_neutrality_limit: 0.02
+        short_borrow_cost_annual: 0.01
+        transaction_cost_bps: 5
+training:
+    value:
+        early_stopping_patience: 15
+        epochs: 50
+        learning_rate: 0.001
+        loss_weights:
+            ic_loss: 0.5
+            rank_loss: 0.5
+            turnover_penalty: 0.01
+        max_grad_norm: 1
+        sample_decay_rate: 0.001
+        scheduler:
+            max_lr: 0.003
+            pct_start: 0.2
+            type: one_cycle
+        weight_decay: 0.0001
+universe:
+    value:
+        gics_sectors: true
+        history_years: 3
+        max_nodes: 100
+        name: NASDAQ-100
