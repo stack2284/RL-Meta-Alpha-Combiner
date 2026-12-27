@@ -2,11 +2,15 @@
 Generate model explanations for the top and bottom stocks over the OOS period
 and save them for the dashboard.
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import torch
 import pandas as pd
 import json
 import logging
-from pathlib import Path
 from tqdm import tqdm
 
 from src.models.stgnn import STGNN
