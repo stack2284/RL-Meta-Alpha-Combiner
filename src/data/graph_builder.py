@@ -27,7 +27,10 @@ class GraphBuilder:
                  features_path="data/processed/features.parquet",
                  supply_chain_path="data/supply_chain.csv",
                  lookback_window=30,
-                 regime_thresholds=None):
+                 regime_thresholds=None,
+                 universe=None,
+                 regime_detector=None,
+                 raw_data_path="data/raw/nasdaq100_ohlcv.parquet"):
         
         self.features_df = pd.read_parquet(features_path)
         if Path(supply_chain_path).exists() and os.path.getsize(supply_chain_path) > 0:
@@ -42,9 +45,19 @@ class GraphBuilder:
         # Regime-aware correlation thresholds
         self.regime_thresholds = regime_thresholds or {'calm': 0.80, 'volatile': 0.60}
         
-        self.universe = UniverseManager()
-        self.regime_detector = RegimeDetector()
-        self.regime_detector.fit_predict()
+        if universe is not None:
+            self.universe = universe
+        else:
+            feature_tickers = self.features_df.index.get_level_values('Ticker').unique().tolist()
+            self.universe = UniverseManager(tickers=feature_tickers)
+
+        if regime_detector is not None:
+            self.regime_detector = regime_detector
+            if self.regime_detector.regime_map.empty:
+                self.regime_detector.fit_predict()
+        else:
+            self.regime_detector = RegimeDetector()
+            self.regime_detector.fit_predict()
         
         # Precompute static edges
         self._sector_edges = self._build_sector_edges()
@@ -57,9 +70,15 @@ class GraphBuilder:
                      f"{len(self._supply_chain_edges)} supply chain edges")
         
     def _extract_returns_matrix(self) -> pd.DataFrame:
-        """Creates a Date x Ticker matrix of daily returns."""
-        returns_matrix = self.features_df['ret_1d'].unstack(level='Ticker')
-        return returns_matrix.sort_index()
+        """Creates a Date x Ticker matrix of raw (non-z-scored) daily returns."""
+        if 'raw_ret_1d' in self.features_df.columns:
+            returns_matrix = self.features_df['raw_ret_1d'].unstack(level='Ticker')
+        elif 'Close' in self.features_df.columns:
+            closes = self.features_df['Close'].unstack(level='Ticker').sort_index()
+            returns_matrix = closes.pct_change()
+        else:
+            returns_matrix = self.features_df['ret_1d'].unstack(level='Ticker')
+        return returns_matrix.sort_index().reindex(columns=self.universe.tickers)
 
     def _build_sector_edges(self) -> list:
         """

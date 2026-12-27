@@ -17,46 +17,51 @@ class STGNNDataset(Dataset) :
                  end_date=None 
                  ):
         self.look_back = lookback_window
-        self.graphs_dir = graphs_dir
+        self.feature_path = str(feature_path)
+        self.graphs_dir = str(graphs_dir)
 
+        df = pd.read_parquet(feature_path).sort_index()
 
-        df = pd.read_parquet(feature_path)
-
-        if start_date : 
+        if start_date:
             df = df[df.index.get_level_values('Date') >= pd.to_datetime(start_date)]
-        if end_date : 
+        if end_date:
             df = df[df.index.get_level_values('Date') <= pd.to_datetime(end_date)]
 
         self.dates = sorted(df.index.get_level_values('Date').unique())
-        self.num_nodes = len(df.index.get_level_values('Ticker').unique())
+        self.tickers = sorted(df.index.get_level_values('Ticker').unique().tolist())
+        self.num_nodes = len(self.tickers)
 
-        feature_cols = [ 'ret_1d' , 'ret_5d' , 'ret_20d' , 'vol_10d' , 'vol_20d' , 'log_volume' , 'log_dollar_volume']
+        feature_cols = ['ret_1d', 'ret_5d', 'ret_20d', 'vol_10d', 'vol_20d', 'log_volume', 'log_dollar_volume']
 
-        self.x = df[feature_cols].unstack(level='Ticker').values
-
-
+        unstacked_x = df[feature_cols].unstack(level='Ticker').reindex(index=self.dates)
+        # Columns are MultiIndex (feature, ticker) -> reshape (T, F, N) then transpose to (T, N, F)
         num_features = len(feature_cols)
-        num_timesteps = len(self.dates) 
+        num_timesteps = len(self.dates)
 
-        self.x = self.x.reshape(num_timesteps , self.num_nodes , num_features) 
-        self.x = torch.tensor(self.x , dtype=torch.float32)
+        x_arr = np.stack(
+            [unstacked_x[col].reindex(columns=self.tickers).values for col in feature_cols],
+            axis=-1,
+        )
+        assert x_arr.shape == (num_timesteps, self.num_nodes, num_features)
+        self.x = torch.tensor(x_arr, dtype=torch.float32)
         self.x = torch.nan_to_num(self.x, nan=0.0, posinf=0.0, neginf=0.0)
 
-        self.y = df['target_rank'].unstack(level='Ticker').values
-
-        self.y = torch.tensor(self.y , dtype=torch.float32) 
+        y_arr = df['target_rank'].unstack(level='Ticker').reindex(
+            index=self.dates, columns=self.tickers
+        ).values
+        self.y = torch.tensor(y_arr, dtype=torch.float32)
         self.y = torch.nan_to_num(self.y, nan=0.0, posinf=0.0, neginf=0.0)
 
-        valid_dates_df = pd.read_csv(self.graphs_dir + "/" + "valid_dates.csv", parse_dates=[0])  
-        valid_graph_dates = pd.to_datetime(valid_dates_df.iloc[: , 0]).tolist() 
+        valid_dates_df = pd.read_csv(Path(self.graphs_dir) / "valid_dates.csv", parse_dates=[0])
+        valid_graph_dates = set(pd.to_datetime(valid_dates_df.iloc[:, 0]))
 
-        self.valid_indices = [] 
+        self.valid_indices = []
 
-        for t in range(self.look_back , len(self.dates)) : 
-            target_date = self.dates[t] 
-            if target_date in valid_graph_dates : 
-                self.valid_indices.append(t) 
-        logger.info(f"INITILIZED DATASET WITH {len(self.valid_indices)} WITH LOOKBACK AS {self.look_back}") 
+        for t in range(self.look_back, len(self.dates)):
+            target_date = self.dates[t]
+            if target_date in valid_graph_dates:
+                self.valid_indices.append(t)
+        logger.info(f"INITIALIZED DATASET WITH {len(self.valid_indices)} SAMPLES (LOOKBACK={self.look_back})")
 
     def __len__(self):
         return len(self.valid_indices) 

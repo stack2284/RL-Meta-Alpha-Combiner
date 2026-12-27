@@ -11,6 +11,7 @@ def compute_features(df: pd.DataFrame) -> pd.DataFrame:
     df['target_ret_1d']= df['Close'].pct_change().shift(-1) 
 
     df['ret_1d'] = df['Close'].pct_change() 
+    df['raw_ret_1d'] = df['ret_1d']
     df['ret_5d'] = df['Close'].pct_change(periods=5) 
     df['ret_20d'] = df['Close'].pct_change(periods=20) 
     
