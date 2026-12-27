@@ -48,6 +48,7 @@ class TestQuintilePortfolioConstructor:
         assert all(isinstance(k, str) for k in weights.keys())
 
     def test_sector_neutrality(self):
+        np.random.seed(42)
         sector_map = {f"T{i}": "Tech" if i < 50 else "Health" for i in range(100)}
         c = QuintilePortfolioConstructor(
             num_quantiles=5, gross_exposure=2.0,
@@ -60,7 +61,202 @@ class TestQuintilePortfolioConstructor:
         for sector in ["Tech", "Health"]:
             sector_tickers = [t for t, s in sector_map.items() if s == sector]
             net = sum(weights[t] for t in sector_tickers)
-            assert abs(net) <= 0.025  # Allow small tolerance
+            assert abs(net) <= 0.0201
+        assert sum(abs(w) for w in weights.values()) == pytest.approx(2.0, abs=1e-4)
+        assert sum(weights.values()) == pytest.approx(0.0, abs=1e-4)
+
+    def test_sector_neutrality_no_sign_flips_and_renormalized_exposure(self):
+        """Heavily skewed sector scores must keep signs and hit target gross/net exposure."""
+        tickers = [f"T{i}" for i in range(50)]
+        sector_map = {f"T{i}": "Tech" if i < 25 else "Health" for i in range(50)}
+
+        # Top 10: 8 Tech + 2 Health; Bottom 10: 2 Tech + 8 Health
+        scores = np.zeros(50)
+        for i in range(8):
+            scores[i] = 10.0 - i * 0.1          # Tech longs
+        for i in range(25, 27):
+            scores[i] = 9.0 - (i - 25) * 0.1    # Health longs
+        for i in range(23, 25):
+            scores[i] = -9.0 - (i - 23) * 0.1   # Tech shorts
+        for i in range(42, 50):
+            scores[i] = -10.0 - (i - 42) * 0.1  # Health shorts
+
+        raw_c = QuintilePortfolioConstructor(num_quantiles=5, gross_exposure=2.0)
+        raw_weights = raw_c.construct_weights(scores, tickers)
+
+        sec_c = QuintilePortfolioConstructor(
+            num_quantiles=5,
+            gross_exposure=2.0,
+            net_exposure_target=0.0,
+            sector_neutrality_limit=0.02,
+            sector_map=sector_map,
+        )
+        weights = sec_c.construct_weights(scores, tickers)
+
+        for t in tickers:
+            if raw_weights[t] > 0:
+                assert weights[t] >= 0.0, f"Long position {t} flipped negative: {weights[t]}"
+            elif raw_weights[t] < 0:
+                assert weights[t] <= 0.0, f"Short position {t} flipped positive: {weights[t]}"
+            else:
+                assert weights[t] == 0.0
+
+        for sector in ["Tech", "Health"]:
+            sec_net = sum(weights[t] for t, s in sector_map.items() if s == sector)
+            assert abs(sec_net) <= 0.02 + 1e-5
+
+        gross = sum(abs(w) for w in weights.values())
+        net = sum(weights.values())
+        assert gross == pytest.approx(2.0, abs=1e-4)
+        assert net == pytest.approx(0.0, abs=1e-4)
+
+    def test_sector_neutrality_unequal_weights_never_flip_sign(self):
+        """Unequal contributor weights must scale multiplicatively without flipping sign."""
+        sector_map = {
+            "T1": "Tech",
+            "T2": "Tech",
+            "T3": "Tech",
+            "H1": "Health",
+            "H2": "Health",
+        }
+        c = QuintilePortfolioConstructor(
+            gross_exposure=2.0,
+            net_exposure_target=0.0,
+            sector_neutrality_limit=0.02,
+            sector_map=sector_map,
+        )
+        # Old subtractive code reduced T1 (0.01) by 0.24 -> -0.23 (sign flip!)
+        initial = {"T1": 0.01, "T2": 0.99, "T3": -0.50, "H1": 0.0, "H2": -0.50}
+        adjusted = c._apply_sector_neutrality(initial)
+
+        assert adjusted["T1"] >= 0.0
+        assert adjusted["T2"] >= 0.0
+        assert adjusted["T3"] <= 0.0
+        assert adjusted["H2"] <= 0.0
+        for sector in ["Tech", "Health"]:
+            sec_net = sum(adjusted[t] for t, s in sector_map.items() if s == sector)
+            assert abs(sec_net) <= 0.02 + 1e-5
+
+    def test_net_exposure_target_supported(self):
+        tickers = [f"T{i}" for i in range(40)]
+        sector_map = {f"T{i}": "Tech" if i < 20 else "Health" for i in range(40)}
+        scores = np.zeros(40)
+        # 4 longs and 4 shorts in each sector
+        scores[0:4] = [10, 9, 8, 7]
+        scores[20:24] = [6, 5, 4, 3]
+        scores[16:20] = [-3, -4, -5, -6]
+        scores[36:40] = [-7, -8, -9, -10]
+
+        c = QuintilePortfolioConstructor(
+            num_quantiles=5,
+            gross_exposure=2.0,
+            net_exposure_target=0.2,
+            sector_neutrality_limit=0.15,
+            sector_map=sector_map,
+        )
+        weights = c.construct_weights(scores, tickers)
+        assert sum(abs(w) for w in weights.values()) == pytest.approx(2.0, abs=1e-4)
+        assert sum(weights.values()) == pytest.approx(0.2, abs=1e-4)
+        for sector in ["Tech", "Health"]:
+            sec_net = sum(weights[t] for t, s in sector_map.items() if s == sector)
+            assert abs(sec_net) <= 0.15 + 1e-5
+
+    def test_infeasible_single_sided_sectors_preserve_signs_and_bounds(self):
+        """If all longs are in Tech and all shorts in Health, bounds & signs still hold."""
+        tickers = [f"T{i}" for i in range(20)]
+        sector_map = {f"T{i}": "Tech" if i < 10 else "Health" for i in range(20)}
+        scores = np.arange(20, 0, -1, dtype=float)  # All top in Tech, all bottom in Health
+
+        c = QuintilePortfolioConstructor(
+            num_quantiles=5,
+            gross_exposure=2.0,
+            net_exposure_target=0.0,
+            sector_neutrality_limit=0.02,
+            sector_map=sector_map,
+        )
+        weights = c.construct_weights(scores, tickers)
+
+        for t in tickers[:4]:
+            assert weights[t] >= 0.0
+        for t in tickers[-4:]:
+            assert weights[t] <= 0.0
+        for sector in ["Tech", "Health"]:
+            sec_net = sum(weights[t] for t, s in sector_map.items() if s == sector)
+            assert abs(sec_net) <= 0.02 + 1e-5
+        assert sum(weights.values()) == pytest.approx(0.0, abs=1e-5)
+
+    def test_sector_neutrality_mixed_plus_multiple_single_sided_sectors(self):
+        """Mixed sector plus >=2 single-sided sectors must converge to target gross/net."""
+        sector_map = {
+            "T_L": "Tech",
+            "T_S": "Tech",
+            "S1": "Health",
+            "S2": "Energy",
+            "S3": "Utilities",
+            "S4": "Financials",
+        }
+        c = QuintilePortfolioConstructor(
+            gross_exposure=2.0,
+            net_exposure_target=0.0,
+            sector_neutrality_limit=0.02,
+            sector_map=sector_map,
+        )
+        initial = {
+            "T_L": 0.20,
+            "T_S": -1.00,
+            "S1": 0.20,
+            "S2": 0.20,
+            "S3": 0.20,
+            "S4": 0.20,
+        }
+        weights = c._apply_sector_neutrality(initial)
+
+        for t, w in initial.items():
+            if w > 0:
+                assert weights[t] >= 0.0
+            elif w < 0:
+                assert weights[t] <= 0.0
+        for sector in set(sector_map.values()):
+            sec_net = sum(weights[t] for t, s in sector_map.items() if s == sector)
+            assert abs(sec_net) <= 0.02 + 1e-5
+        assert sum(abs(w) for w in weights.values()) == pytest.approx(2.0, abs=1e-4)
+        assert sum(weights.values()) == pytest.approx(0.0, abs=1e-4)
+
+    def test_sector_neutrality_mixed_fallback_enforces_net_target(self):
+        """Fallback rebalancing must enforce net_exposure_target even when mixed sectors exist."""
+        sector_map = {
+            "T_L": "Tech",
+            "T_S": "Tech",
+            "S1": "Health",
+            "S2": "Energy",
+            "S3": "Utilities",
+            "S4": "Financials",
+        }
+        c = QuintilePortfolioConstructor(
+            gross_exposure=2.0,
+            net_exposure_target=0.0,
+            sector_neutrality_limit=0.02,
+            sector_map=sector_map,
+        )
+        initial = {
+            "T_L": 0.20,
+            "T_S": -1.00,
+            "S1": 0.20,
+            "S2": 0.20,
+            "S3": 0.20,
+            "S4": 0.20,
+        }
+        weights = c._apply_sector_neutrality(initial, max_iter=1)
+
+        for t, w in initial.items():
+            if w > 0:
+                assert weights[t] >= 0.0
+            elif w < 0:
+                assert weights[t] <= 0.0
+        for sector in set(sector_map.values()):
+            sec_net = sum(weights[t] for t, s in sector_map.items() if s == sector)
+            assert abs(sec_net) <= 0.02 + 1e-5
+        assert sum(weights.values()) == pytest.approx(0.0, abs=1e-5)
 
 class TestMetrics:
     def test_sharpe_positive_for_good_returns(self):
