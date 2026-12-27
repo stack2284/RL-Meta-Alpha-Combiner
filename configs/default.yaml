@@ -42,6 +42,7 @@ model:
   skip_connection: true
 
 training: 
+  use_wandb: false
   epochs: 50 
   learning_rate: 0.001 
   weight_decay: 0.0001 

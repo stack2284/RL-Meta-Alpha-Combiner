@@ -52,6 +52,7 @@ def main():
     constructor = QuintilePortfolioConstructor(
         num_quantiles=config['portfolio'].get('num_quantiles', 5),
         gross_exposure=config['portfolio']['gross_exposure'],
+        net_exposure_target=config['portfolio'].get('net_exposure_target', 0.0),
         sector_neutrality_limit=config['portfolio'].get('sector_neutrality_limit', 0.02),
         sector_map=GICS_SECTOR_MAP
     )
@@ -69,7 +70,7 @@ def main():
         device=device
     )
 
-    # Generate CV splits
+    # Generate CV splits (matching scripts/train.py; backtest runs only on untouched test windows)
     valid_dates_set = set(dataset.dates[i] for i in dataset.valid_indices)
     valid_dates_index = pd.DatetimeIndex(
         sorted(d for d in dataset.dates if d in valid_dates_set)
@@ -81,6 +82,7 @@ def main():
         n_splits=3,
         train_days=250,
         val_days=60,
+        test_days=60,
         embargo_days=5
     )
     splits = cv.get_splits(valid_dates_index)
