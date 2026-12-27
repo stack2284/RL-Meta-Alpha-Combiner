@@ -3,6 +3,22 @@ from typing import Any
 import torch 
 import torch.nn as nn 
 import torch.nn.functional as F 
+
+
+def _ensure_torch_jit_script() -> None:
+    """Provide a no-op torch.jit.script shim when removed by newer PyTorch builds.
+
+    torch_geometric invokes torch.jit.script on pooling dataclasses at import time.
+    """
+    if not hasattr(torch.jit, "script"):
+        def _jit_script_noop(obj: Any, *args: Any, **kwargs: Any) -> Any:
+            return obj
+
+        torch.jit.script = _jit_script_noop
+
+
+_ensure_torch_jit_script()
+
 from torch_geometric.nn import RGATConv 
 
 class MultiRelationalSpatialEncoder(nn.Module) : 

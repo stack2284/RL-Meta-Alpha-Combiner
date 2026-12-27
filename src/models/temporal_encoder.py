@@ -52,7 +52,9 @@ class RotaryPositionalEncoding(nn.Module):
     """
     def __init__(self, d_model: int, max_len: int = 500):
         super().__init__()
-        # Precompute rotation frequencies
+        if d_model % 2 != 0:
+            raise ValueError(f"d_model must be even for RoPE, got {d_model}")
+        # Precompute rotation frequencies for D/2 pairs
         inv_freq = 1.0 / (10000 ** (torch.arange(0, d_model, 2).float() / d_model))
         self.register_buffer('inv_freq', inv_freq)
         self.max_len = max_len
@@ -67,20 +69,18 @@ class RotaryPositionalEncoding(nn.Module):
         T = x.shape[1]
         t = torch.arange(T, device=x.device, dtype=self.inv_freq.dtype)
         freqs = torch.einsum('i,j->ij', t, self.inv_freq)  # [T, D/2]
-        emb = torch.cat([freqs, freqs], dim=-1)  # [T, D]
-        
-        cos_emb = emb.cos().unsqueeze(0)  # [1, T, D]
-        sin_emb = emb.sin().unsqueeze(0)
-        
-        # Rotate pairs of dimensions
-        x1 = x[..., ::2]
+
+        cos_emb = freqs.cos().unsqueeze(0)  # [1, T, D/2]
+        sin_emb = freqs.sin().unsqueeze(0)  # [1, T, D/2]
+
+        # Rotate consecutive pairs (2k, 2k+1) using frequency inv_freq[k]
+        x1 = x[..., 0::2]
         x2 = x[..., 1::2]
-        
-        # Apply rotation
-        x_rotated = torch.zeros_like(x)
-        x_rotated[..., ::2] = x1 * cos_emb[..., ::2] - x2 * sin_emb[..., ::2]
-        x_rotated[..., 1::2] = x1 * sin_emb[..., 1::2] + x2 * cos_emb[..., 1::2]
-        
+
+        x_rotated = torch.empty_like(x)
+        x_rotated[..., 0::2] = x1 * cos_emb - x2 * sin_emb
+        x_rotated[..., 1::2] = x1 * sin_emb + x2 * cos_emb
+
         return x_rotated
 
 

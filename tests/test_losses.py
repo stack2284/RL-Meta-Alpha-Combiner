@@ -54,3 +54,26 @@ class TestRankIC:
         x = torch.tensor([[1.0, 2.0, 3.0, 4.0, 5.0]])
         y = torch.tensor([[10.0, 20.0, 30.0, 40.0, 50.0]])
         assert compute_rank_ic(x, y) == pytest.approx(1.0, abs=0.01)
+
+    def test_handles_nan(self):
+        x = torch.tensor([
+            [1.0, float('nan'), 3.0, 4.0, 5.0],
+            [float('nan'), float('nan'), float('nan'), float('nan'), float('nan')],
+        ])
+        y = torch.tensor([
+            [10.0, 20.0, 30.0, 40.0, 50.0],
+            [1.0, 2.0, 3.0, 4.0, 5.0],
+        ])
+        # Second batch row is all-NaN and must be skipped, not averaged in as 0
+        assert compute_rank_ic(x, y) == pytest.approx(1.0, abs=0.01)
+
+    def test_constant_predictions_return_zero(self):
+        const_pred = torch.tensor([[0.5, 0.5, 0.5, 0.5, 0.5]])
+        target = torch.tensor([[1.0, 2.0, 3.0, 4.0, 5.0]])
+        assert compute_rank_ic(const_pred, target) == pytest.approx(0.0, abs=1e-8)
+        assert compute_rank_ic(target, const_pred) == pytest.approx(0.0, abs=1e-8)
+
+    def test_ties_use_average_ranks(self):
+        pred = torch.tensor([[1.0, 1.0, 2.0, 3.0]])
+        target = torch.tensor([[1.0, 2.0, 3.0, 4.0]])
+        assert compute_rank_ic(pred, target) == pytest.approx(0.9 ** 0.5, abs=1e-6)

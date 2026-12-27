@@ -3,8 +3,15 @@
 
 import pytest
 import torch
-from src.models.temporal_encoder import GRUTemporalEncoder, TransformerTemporalEncoder
-from src.models.spatial_encoder import MultiRelationalSpatialEncoder
+from src.models.temporal_encoder import (
+    GRUTemporalEncoder,
+    RotaryPositionalEncoding,
+    TransformerTemporalEncoder,
+)
+from src.models.spatial_encoder import (
+    MultiRelationalSpatialEncoder,
+    _ensure_torch_jit_script,
+)
 from src.models.heads import PredictionHead
 from src.models.stgnn import STGNN
 
@@ -89,6 +96,61 @@ class TestTransformerTemporalEncoder:
         assert out_gru.shape == out_trans.shape
 
 
+class TestRotaryPositionalEncoding:
+    def test_rope_preserves_vector_norms(self):
+        """Proper 2D pair rotations are orthogonal and must preserve L2 norms."""
+        torch.manual_seed(0)
+        rope = RotaryPositionalEncoding(d_model=16)
+        x = torch.randn(3, 20, 16)
+        out = rope(x)
+        assert torch.allclose(out.norm(dim=-1), x.norm(dim=-1), atol=1e-5)
+
+    def test_rope_identity_at_position_zero(self):
+        torch.manual_seed(1)
+        rope = RotaryPositionalEncoding(d_model=8)
+        x = torch.randn(2, 10, 8)
+        out = rope(x)
+        assert torch.allclose(out[:, 0, :], x[:, 0, :], atol=1e-6)
+
+    def test_rope_exact_pair_rotation(self):
+        """Each pair (2k, 2k+1) must rotate with the same frequency inv_freq[k]."""
+        torch.manual_seed(2)
+        d_model = 8
+        rope = RotaryPositionalEncoding(d_model=d_model)
+        x = torch.randn(1, 6, d_model)
+        out = rope(x)
+
+        for t in range(6):
+            for k in range(d_model // 2):
+                theta = t * rope.inv_freq[k]
+                c, s = torch.cos(theta), torch.sin(theta)
+                x0 = x[0, t, 2 * k]
+                x1 = x[0, t, 2 * k + 1]
+                expected_0 = x0 * c - x1 * s
+                expected_1 = x0 * s + x1 * c
+                assert torch.allclose(out[0, t, 2 * k], expected_0, atol=1e-6)
+                assert torch.allclose(out[0, t, 2 * k + 1], expected_1, atol=1e-6)
+
+    def test_rope_relative_inner_product_invariance(self):
+        """<R_m q, R_n k> must depend only on relative offset (n - m)."""
+        torch.manual_seed(3)
+        d_model = 16
+        rope = RotaryPositionalEncoding(d_model=d_model)
+        q = torch.randn(1, 1, d_model).expand(1, 20, d_model).clone()
+        k = torch.randn(1, 1, d_model).expand(1, 20, d_model).clone()
+
+        q_rot = rope(q)
+        k_rot = rope(k)
+
+        dot_1 = (q_rot[0, 2] * k_rot[0, 7]).sum()
+        dot_2 = (q_rot[0, 10] * k_rot[0, 15]).sum()
+        assert torch.allclose(dot_1, dot_2, atol=1e-5)
+
+    def test_rope_rejects_odd_d_model(self):
+        with pytest.raises(ValueError):
+            RotaryPositionalEncoding(d_model=15)
+
+
 class TestSpatialEncoder:
     def test_output_shape(self, model_params):
         encoder = MultiRelationalSpatialEncoder(
@@ -119,6 +181,20 @@ class TestSpatialEncoder:
         out = encoder(x, edge_index, edge_type)
         # With residual, output shouldn't be zero
         assert out.abs().sum() > 0
+
+    def test_ensure_torch_jit_script_restores_missing_attr(self, monkeypatch):
+        """Regression test for PyTorch builds that removed torch.jit.script."""
+        monkeypatch.delattr(torch.jit, "script", raising=False)
+        assert not hasattr(torch.jit, "script")
+
+        _ensure_torch_jit_script()
+        assert hasattr(torch.jit, "script")
+
+        class _Dummy:
+            pass
+
+        assert torch.jit.script(_Dummy) is _Dummy
+        assert torch.jit.script(_Dummy, optimize=True) is _Dummy
 
 
 class TestPredictionHead:
