@@ -54,7 +54,8 @@ def main():
         gross_exposure=config['portfolio']['gross_exposure'],
         net_exposure_target=config['portfolio'].get('net_exposure_target', 0.0),
         sector_neutrality_limit=config['portfolio'].get('sector_neutrality_limit', 0.02),
-        sector_map=GICS_SECTOR_MAP
+        sector_map=GICS_SECTOR_MAP,
+        max_position_weight=config['portfolio'].get('max_position_weight'),
     )
     
     # Initialize model
