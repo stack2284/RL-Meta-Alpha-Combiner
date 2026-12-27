@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 from src.portfolio.constructor import QuintilePortfolioConstructor
 from src.portfolio.metrics import compute_all_metrics
+from src.utils.helpers import GICS_SECTOR_MAP
 
 class TestQuintilePortfolioConstructor:
     def test_net_exposure_near_zero(self):
@@ -257,6 +258,207 @@ class TestQuintilePortfolioConstructor:
             sec_net = sum(weights[t] for t, s in sector_map.items() if s == sector)
             assert abs(sec_net) <= 0.02 + 1e-5
         assert sum(weights.values()) == pytest.approx(0.0, abs=1e-5)
+
+    @staticmethod
+    def _concentrated_sector_case():
+        tickers = [f"T{i}" for i in range(50)] + [f"H{i}" for i in range(50)]
+        sector_map = {t: "Tech" if t.startswith("T") else "Health" for t in tickers}
+
+        # Top 20: 1 Tech + 19 Health; Bottom 20: 19 Tech + 1 Health
+        scores = np.zeros(100)
+        scores[0] = 10.0  # T0: sole Tech long
+        scores[50:69] = np.linspace(9.0, 1.0, 19)  # H0..H18: Health longs
+        scores[31:50] = np.linspace(-1.0, -9.0, 19)  # T31..T49: Tech shorts
+        scores[99] = -10.0  # H49: sole Health short
+        long_picks = ["T0"] + [f"H{i}" for i in range(19)]
+        short_picks = [f"T{i}" for i in range(31, 50)] + ["H49"]
+        return tickers, sector_map, scores, long_picks, short_picks
+
+    def test_max_position_weight_none_allows_uncapped_weights(self):
+        """max_position_weight=None leaves concentrated sector weights uncapped."""
+        tickers, sector_map, scores, _, _ = self._concentrated_sector_case()
+        weights = QuintilePortfolioConstructor(
+            num_quantiles=5,
+            gross_exposure=2.0,
+            net_exposure_target=0.0,
+            sector_neutrality_limit=0.02,
+            sector_map=sector_map,
+            max_position_weight=None,
+        ).construct_weights(scores, tickers)
+
+        max_abs = max(abs(w) for w in weights.values())
+        assert max_abs > 0.10
+        assert max_abs == pytest.approx(0.49, abs=1e-6)
+        assert sum(abs(w) for w in weights.values()) == pytest.approx(2.0, abs=1e-6)
+        assert sum(weights.values()) == pytest.approx(0.0, abs=1e-6)
+
+    def test_max_position_weight_random_gics_guarantees_and_gross(self):
+        """Random scores with GICS_SECTOR_MAP and 0.10 cap satisfy all guarantees and keep high gross."""
+        tickers = list(GICS_SECTOR_MAP.keys())
+        cap = 0.10
+        limit = 0.02
+        gross_target = 2.0
+        net_target = 0.0
+        tol = 1e-6
+
+        raw_c = QuintilePortfolioConstructor(
+            num_quantiles=5,
+            gross_exposure=gross_target,
+            net_exposure_target=net_target,
+        )
+        capped_c = QuintilePortfolioConstructor(
+            num_quantiles=5,
+            gross_exposure=gross_target,
+            net_exposure_target=net_target,
+            sector_neutrality_limit=limit,
+            sector_map=GICS_SECTOR_MAP,
+            max_position_weight=cap,
+        )
+
+        sectors = {}
+        for t, s in GICS_SECTOR_MAP.items():
+            sectors.setdefault(s, []).append(t)
+
+        grosses = []
+        for seed in range(50):
+            rng = np.random.default_rng(seed)
+            scores = rng.standard_normal(len(tickers))
+            raw_weights = raw_c.construct_weights(scores, tickers)
+            weights = capped_c.construct_weights(scores, tickers)
+
+            for t in tickers:
+                w = weights[t]
+                assert abs(w) <= cap + tol
+                if raw_weights[t] > 0:
+                    assert w >= 0.0
+                elif raw_weights[t] < 0:
+                    assert w <= 0.0
+                else:
+                    assert w == 0.0
+
+            for sector_tickers in sectors.values():
+                sec_net = sum(weights[t] for t in sector_tickers)
+                assert abs(sec_net) <= limit + tol
+
+            gross = sum(abs(w) for w in weights.values())
+            net = sum(weights.values())
+            assert gross <= gross_target + tol
+            assert abs(net - net_target) <= tol
+            grosses.append(gross)
+
+        assert np.mean(grosses) > 1.5
+
+    def test_max_position_weight_caps_concentrated_sector(self):
+        """A skewed sector draw exceeding 0.10 uncapped stays within 0.10 when capped."""
+        tickers, sector_map, scores, long_picks, short_picks = (
+            self._concentrated_sector_case()
+        )
+
+        uncapped = QuintilePortfolioConstructor(
+            num_quantiles=5,
+            gross_exposure=2.0,
+            net_exposure_target=0.0,
+            sector_neutrality_limit=0.02,
+            sector_map=sector_map,
+        ).construct_weights(scores, tickers)
+
+        capped = QuintilePortfolioConstructor(
+            num_quantiles=5,
+            gross_exposure=2.0,
+            net_exposure_target=0.0,
+            sector_neutrality_limit=0.02,
+            sector_map=sector_map,
+            max_position_weight=0.10,
+        ).construct_weights(scores, tickers)
+
+        assert max(abs(w) for w in uncapped.values()) > 0.10
+        assert max(abs(w) for w in capped.values()) <= 0.10 + 1e-6
+        for sector in ["Tech", "Health"]:
+            sec_net = sum(capped[t] for t, s in sector_map.items() if s == sector)
+            assert abs(sec_net) <= 0.02 + 1e-6
+        assert sum(capped.values()) == pytest.approx(0.0, abs=1e-6)
+        gross = sum(abs(w) for w in capped.values())
+        assert 0.3 < gross <= 2.0 + 1e-6
+        assert all(capped[t] >= 0.0 for t in long_picks)
+        assert all(capped[t] <= 0.0 for t in short_picks)
+        assert any(capped[t] > 0.0 for t in long_picks)
+        assert any(capped[t] < 0.0 for t in short_picks)
+
+    def test_max_position_weight_without_sector_map(self):
+        """Position cap also applies when no sector_map is provided."""
+        tickers = [f"T{i}" for i in range(20)]
+        scores = np.arange(20, 0, -1, dtype=float)
+        c = QuintilePortfolioConstructor(
+            num_quantiles=5,
+            gross_exposure=2.0,
+            net_exposure_target=0.0,
+            max_position_weight=0.10,
+        )
+        weights = c.construct_weights(scores, tickers)
+        assert max(abs(w) for w in weights.values()) == pytest.approx(0.10, abs=1e-6)
+        assert sum(abs(w) for w in weights.values()) == pytest.approx(0.80, abs=1e-6)
+        assert sum(weights.values()) == pytest.approx(0.0, abs=1e-6)
+        for t in tickers[:4]:
+            assert weights[t] > 0.0
+        for t in tickers[-4:]:
+            assert weights[t] < 0.0
+
+        # Non-zero net_exposure_target stays feasible by shrinking the uncapped side
+        tickers_50 = [f"S{i}" for i in range(50)]
+        scores_50 = np.arange(50, 0, -1, dtype=float)
+        c_net = QuintilePortfolioConstructor(
+            num_quantiles=5,
+            gross_exposure=2.0,
+            net_exposure_target=0.2,
+            max_position_weight=0.10,
+        )
+        w_net = c_net.construct_weights(scores_50, tickers_50)
+        assert max(abs(w) for w in w_net.values()) <= 0.10 + 1e-6
+        assert sum(w_net.values()) == pytest.approx(0.2, abs=1e-6)
+        assert sum(abs(w) for w in w_net.values()) == pytest.approx(1.8, abs=1e-6)
+
+    @pytest.mark.parametrize(
+        "net_target,cap,num_sectors,sector_limit,expected_gross",
+        [
+            (-0.2, 0.10, 0, 0.02, 1.8),
+            (0.2, 0.05, 5, 0.10, 0.8),
+        ],
+    )
+    def test_max_position_weight_nonzero_net_exposure_targets(
+        self, net_target, cap, num_sectors, sector_limit, expected_gross
+    ):
+        """Position caps preserve non-zero net targets with and without sector constraints."""
+        tickers = [f"S{i}" for i in range(50)]
+        scores = np.arange(50, 0, -1, dtype=float)
+        sector_map = (
+            {t: f"Sec{i % num_sectors}" for i, t in enumerate(tickers)}
+            if num_sectors
+            else None
+        )
+        c = QuintilePortfolioConstructor(
+            num_quantiles=5,
+            gross_exposure=2.0,
+            net_exposure_target=net_target,
+            sector_neutrality_limit=sector_limit,
+            sector_map=sector_map,
+            max_position_weight=cap,
+        )
+        weights = c.construct_weights(scores, tickers)
+
+        assert max(abs(w) for w in weights.values()) <= cap + 1e-6
+        assert sum(weights.values()) == pytest.approx(net_target, abs=1e-6)
+        gross = sum(abs(w) for w in weights.values())
+        assert gross <= 2.0 + 1e-6
+        assert gross == pytest.approx(expected_gross, abs=1e-6)
+        if sector_map is not None:
+            for sector in set(sector_map.values()):
+                sec_net = sum(weights[t] for t, s in sector_map.items() if s == sector)
+                assert abs(sec_net) <= sector_limit + 1e-6
+
+    @pytest.mark.parametrize("bad_cap", [0, 0.0, -0.05, float("nan"), float("inf")])
+    def test_max_position_weight_invalid_raises(self, bad_cap):
+        with pytest.raises(ValueError):
+            QuintilePortfolioConstructor(max_position_weight=bad_cap)
 
 class TestMetrics:
     def test_sharpe_positive_for_good_returns(self):

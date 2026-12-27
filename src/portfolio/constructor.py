@@ -18,6 +18,7 @@ class QuintilePortfolioConstructor:
         net_exposure_target: float = 0.0,
         sector_neutrality_limit: float = 0.02,
         sector_map: dict = None,
+        max_position_weight: float | None = None,
     ):
         if gross_exposure < 0:
             raise ValueError(f"gross_exposure must be non-negative, got {gross_exposure}")
@@ -26,12 +27,19 @@ class QuintilePortfolioConstructor:
                 f"|net_exposure_target| ({abs(net_exposure_target)}) cannot exceed "
                 f"gross_exposure ({gross_exposure})"
             )
+        if max_position_weight is not None:
+            max_position_weight = float(max_position_weight)
+            if not np.isfinite(max_position_weight) or max_position_weight <= 0.0:
+                raise ValueError(
+                    f"max_position_weight must be positive, got {max_position_weight}"
+                )
         self.num_quantiles = num_quantiles
         self.gross_exposure = float(gross_exposure)
         self.net_exposure_target = float(net_exposure_target)
         self.sector_neutrality_limit = float(sector_neutrality_limit)
         # sector_map: {ticker: "Technology", ...}
         self.sector_map = sector_map or {}
+        self.max_position_weight = max_position_weight
 
     def construct_weights(self, scores: np.ndarray, tickers: list) -> dict:
         """
@@ -75,6 +83,115 @@ class QuintilePortfolioConstructor:
         # Apply sector-neutrality constraint if sector_map is available
         if self.sector_map:
             weights = self._apply_sector_neutrality(weights)
+        elif self.max_position_weight is not None:
+            weights = self._apply_position_cap(weights)
+
+        return weights
+
+    def _clip_position_weights(self, weights: dict) -> dict:
+        """Clip each stock weight to [-max_position_weight, max_position_weight]."""
+        cap = self.max_position_weight
+        if cap is None:
+            return weights
+        for t, w in weights.items():
+            if w > cap:
+                weights[t] = cap
+            elif w < -cap:
+                weights[t] = -cap
+        return weights
+
+    def _positions_within_cap(self, weights: dict, tol: float) -> bool:
+        if self.max_position_weight is None:
+            return True
+        cap = self.max_position_weight + tol
+        return all(abs(w) <= cap for w in weights.values())
+
+    def _apply_position_cap(self, weights: dict, tol: float = 1e-12) -> dict:
+        """
+        Clip weights to ±max_position_weight and shrink the excess side when
+        needed so total net exposure stays at net_exposure_target if feasible.
+        """
+        weights = self._clip_position_weights(dict(weights))
+        total_long = sum(w for w in weights.values() if w > 0.0)
+        total_short = sum(-w for w in weights.values() if w < 0.0)
+        current_net = total_long - total_short
+        target_net = self.net_exposure_target
+
+        if current_net > target_net + tol and total_long > 0.0:
+            scale = max(0.0, total_short + target_net) / total_long
+            for t, w in weights.items():
+                if w > 0.0:
+                    weights[t] = w * scale
+        elif current_net < target_net - tol and total_short > 0.0:
+            scale = max(0.0, total_long - target_net) / total_short
+            for t, w in weights.items():
+                if w < 0.0:
+                    weights[t] = w * scale
+
+        return weights
+
+    def _rescale_side_capped(
+        self, weights: dict, target: float, is_long: bool
+    ) -> dict:
+        """
+        Rescale active weights on one side toward target while capping each
+        stock at max_position_weight, redistributing clipped weight to uncapped
+        positions on the same side.
+        """
+        cap = self.max_position_weight
+        sign = 1.0 if is_long else -1.0
+        active = [t for t, w in weights.items() if (w > 0.0 if is_long else w < 0.0)]
+        if not active:
+            return weights
+        if target <= 0.0:
+            for t in active:
+                weights[t] = 0.0
+            return weights
+
+        total = sum(abs(weights[t]) for t in active)
+        if total <= 0.0:
+            return weights
+
+        if total >= target:
+            scale = target / total
+            for t in active:
+                weights[t] = sign * min(cap, abs(weights[t]) * scale)
+            return weights
+
+        if len(active) * cap <= target:
+            for t in active:
+                weights[t] = sign * cap
+            return weights
+
+        capped = set()
+        for t in active:
+            if abs(weights[t]) >= cap:
+                weights[t] = sign * cap
+                capped.add(t)
+
+        while True:
+            free = [t for t in active if t not in capped]
+            if not free:
+                break
+            remaining = target - len(capped) * cap
+            if remaining <= 0.0:
+                for t in free:
+                    weights[t] = 0.0
+                break
+            free_sum = sum(abs(weights[t]) for t in free)
+            if free_sum <= 0.0:
+                break
+            scale = remaining / free_sum
+            newly_capped = []
+            for t in free:
+                if abs(weights[t]) * scale >= cap:
+                    weights[t] = sign * cap
+                    newly_capped.append(t)
+            if not newly_capped:
+                for t in free:
+                    weights[t] = sign * min(cap, abs(weights[t]) * scale)
+                break
+            capped.update(newly_capped)
 
         return weights
 
@@ -239,49 +356,71 @@ class QuintilePortfolioConstructor:
 
         target_long = (self.gross_exposure + self.net_exposure_target) / 2.0
         target_short = (self.gross_exposure - self.net_exposure_target) / 2.0
+        has_cap = self.max_position_weight is not None
+        check_tol = min(tol * 0.25, 1e-8) if has_cap else tol
 
         converged = False
         for _ in range(max_iter):
+            if has_cap:
+                weights = self._clip_position_weights(weights)
             weights = self._clamp_sectors_multiplicative(weights, sector_tickers)
             weights, mixed_count = self._project_single_sided_sectors(
-                weights, sector_tickers, target_long, target_short, tol
+                weights, sector_tickers, target_long, target_short, check_tol
             )
 
             total_long = sum(w for w in weights.values() if w > 0.0)
             total_short = sum(-w for w in weights.values() if w < 0.0)
 
             if (
-                abs(total_long - target_long) <= tol
-                and abs(total_short - target_short) <= tol
+                abs(total_long - target_long) <= check_tol
+                and abs(total_short - target_short) <= check_tol
             ):
                 converged = True
                 break
 
-            if mixed_count == 0 and (
+            if not has_cap and mixed_count == 0 and (
                 total_long < target_long - tol or total_short < target_short - tol
             ):
                 break
 
-            if target_long > 0.0 and total_long > 0.0:
-                long_scale = target_long / total_long
-                for t, w in weights.items():
-                    if w > 0.0:
-                        weights[t] = w * long_scale
+            if has_cap:
+                weights = self._rescale_side_capped(weights, target_long, is_long=True)
+                weights = self._rescale_side_capped(weights, target_short, is_long=False)
 
-            if target_short > 0.0 and total_short > 0.0:
-                short_scale = target_short / total_short
-                for t, w in weights.items():
-                    if w < 0.0:
-                        weights[t] = w * short_scale
+                rescaled_long = sum(w for w in weights.values() if w > 0.0)
+                rescaled_short = sum(-w for w in weights.values() if w < 0.0)
+                if (
+                    self._sectors_within_limit(weights, sector_tickers, check_tol)
+                    and self._positions_within_cap(weights, check_tol)
+                    and abs((rescaled_long - rescaled_short) - self.net_exposure_target)
+                    <= check_tol
+                    and rescaled_long + rescaled_short <= self.gross_exposure + check_tol
+                ):
+                    converged = True
+                    break
+            else:
+                if target_long > 0.0 and total_long > 0.0:
+                    long_scale = target_long / total_long
+                    for t, w in weights.items():
+                        if w > 0.0:
+                            weights[t] = w * long_scale
 
-            if self._sectors_within_limit(weights, sector_tickers, tol):
-                converged = True
-                break
+                if target_short > 0.0 and total_short > 0.0:
+                    short_scale = target_short / total_short
+                    for t, w in weights.items():
+                        if w < 0.0:
+                            weights[t] = w * short_scale
+
+                if self._sectors_within_limit(weights, sector_tickers, tol):
+                    converged = True
+                    break
 
         if not converged:
+            if has_cap:
+                weights = self._clip_position_weights(weights)
             weights = self._clamp_sectors_multiplicative(weights, sector_tickers)
             weights = self._rebalance_net_exposure_within_limits(
-                weights, sector_tickers, tol
+                weights, sector_tickers, check_tol
             )
 
         return weights

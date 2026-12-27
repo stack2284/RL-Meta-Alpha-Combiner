@@ -26,7 +26,7 @@ A PyTorch / PyTorch Geometric pipeline for training and backtesting a Spatial-Te
    - Training loss combines `PairwiseRankLoss`, `ICLoss`, and an L1 turnover penalty computed **only between consecutive trading days** (with `shuffle=False`).
    - Weights & Biases logging is **off by default** (`training.use_wandb: false`).
 5. **Portfolio construction & backtesting** (`src/portfolio/constructor.py`, `src/portfolio/backtester.py`, `scripts/backtest.py`):
-   - `QuintilePortfolioConstructor` goes long the top quintile and short the bottom quintile, then iteratively enforces per-sector net exposure within `±sector_neutrality_limit` using multiplicative scaling (no position sign flips) and renormalizes longs/shorts toward `gross_exposure` and `net_exposure_target`.
+   - `QuintilePortfolioConstructor` goes long the top quintile and short the bottom quintile, then iteratively enforces per-sector net exposure within `±sector_neutrality_limit` using multiplicative scaling (no position sign flips) and renormalizes longs/shorts toward `gross_exposure` and `net_exposure_target`. When `max_position_weight` is set, per-stock `|weight|` is also capped while redistributing clipped weight to uncapped positions on the same side.
    - `Backtester.run_full_backtest` evaluates saved fold checkpoints strictly on the untouched `(test_start, test_end)` windows, aligns tickers directly from `STGNNDataset`, carries portfolio weights across fold boundaries, and deducts daily transaction costs and short borrow costs.
 
 ## Setup
